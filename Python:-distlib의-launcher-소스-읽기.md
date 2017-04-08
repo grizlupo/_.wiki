@@ -692,3 +692,74 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 }
 #endif
 ```
+
+[distlib][1]은 [pip][3]에 포함되어 있으므로 대부분의 파이썬 배포판은 이미 이를 포함하고 있으므로 간단히 ``pip._vendor.distlib.scripts`` 모듈을 import 하면 이용할 수 있다.
+
+[3]: https://github.com/pypa/pip
+
+```python
+from pip._vendor.distlib.scripts import ScriptMaker
+
+maker = ScriptMaker(None, '')
+maker.make('test = test:main')
+```
+
+이렇게 하면 현재 디렉토리에 test.exe와 test-3.6.exe가 만들어진다. make 메소드에 전달된 문자열 인수(specification)는 setup.py에 작성에도 그대로 사용된다.
+
+만약 test 모듈을 setup.py로 배포하면서 test.exe가 만들고 싶다면 setup.py에 아래의 내용을 포함시킨다.
+
+```python
+setup(
+    ...
+    entry_points={
+            'console_scripts': [
+                'test = test:main'
+            ]
+    ...
+)
+```
+
+'test = test:main'에서 '=' 앞은 만들 실행파일의 이름이고, ':'으로 분리된 앞/뒤는 각각 모듈과 거기에 포함된 함수의 이름이다. 여기서 얻은 모듈과 함수를 아래의 스크립트에 갈아 넣어서 실행파일에 포함하게 된다.
+
+```python
+# -*- coding: utf-8 -*-
+if __name__ == '__main__':
+    import sys, re
+
+    def _resolve(module, func):
+        __import__(module)
+        mod = sys.modules[module]
+        parts = func.split('.')
+        result = getattr(mod, parts.pop(0))
+        for p in parts:
+            result = getattr(result, p)
+        return result
+
+    try:
+        sys.argv[0] = re.sub(r'(-script\.pyw?|\.exe)?$', '', sys.argv[0])
+
+        func = _resolve('%(module)s', '%(func)s')
+        rc = func() # None interpreted as 0
+    except Exception as e:  # only supporting Python >= 2.6
+        sys.stderr.write('%%s\\n' %% e)
+        rc = 1
+    sys.exit(rc)
+```
+
+여기서 ``%(module)s``와 ``%(func)s`` 부분을 각각 test와 main으로 바꾸면 실제로 포함되는 스크립트가 된다. 이렇게 틀이 되는 스크립트는 script_template를 바꿈으로써 마음대로 할 수 있다. 
+
+실제로 [pip][3]는 script_template의 내용을 좀 더 깔끔한 형태로 바꾼다.
+
+```python
+# -*- coding: utf-8 -*-
+import re
+import sys
+
+from %(module)s import %(import_name)s
+
+if __name__ == '__main__':
+    sys.argv[0] = re.sub(r'(-script\.pyw?|\.exe)?$', '', sys.argv[0])
+    sys.exit(%(func)s())
+```
+
+이미 있는 코드를 이용하는 것이 아니라 포함된 실행파일만을 이용하고 싶다면 실행파일 뒤에 shebang과 __main__.py를 포함한 zip 파일을 덧붙이면 된다. sehbang 뒤에는 반드시 줄바꿈이 있어야 한다.
