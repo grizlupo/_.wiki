@@ -61,6 +61,7 @@ parked_thread.join().unwrap();
 parked_thread는 flag2가 참일 때까지 `thread::park();`를 반복하도록 되어 있다.
 flag2는 꼴랑 참/거짓 확인이 목적이지만,
 두 스레드에서 공유하는 값이다 보니 AtomicBool 형이라 거창하다.
+atomic 연산에 주어진 Ordering에 대해서는 [씹어먹는 C++ - <15 - 3. C++ memory order 와 atomic 객체>](https://modoocode.com/271#page-heading-8) 이 설명이 C++을 기준으로 하지만 잘 되어 있다.
 
 메인 스레드는
 
