@@ -29,5 +29,6 @@ CollisionHandlerEvent은 두 물체가 처음으로 충돌할 때, 충돌이 계
 
 예를 들어 `starship`이라는 물체가 있다면, `%fn-into-all%(ObjectKind)ih` 패턴에 대해 `starship-into-all`이라는 이벤트 이름이 가능한데, 이는 Into 물체가 ObjectKind라는 태그를 가지고 있을 때만 가능하다. 태그의 값은 상관없다. `star`여도 `planet`여도 상관없다. 태그가 있기만 하면 된다.
 
+%fs와 %is는 `CollisionSolid`의 `tangible` 값으로 대체된다. tangible이면 't' intangible이면 'i'로 대체된다. 설명서에 tangible은 `CollisionHandlerPusher`가 물체를 다루는 방법에 대한 설정인 것으로 되어 있다. tangible이면 다른 물체가 이를 가로지를(intersect) 수 없고, intangible이면 무시해 버리므로 이벤트가 발생하지 않는다고 설명하고 있다. 따라서 %fs와 %is는 `CollisionHandlerPusher`가 아닌 핸들러에서 이 값을 활용하기 위한 용도로 파악된다.
 
-
+마지막으로 %ig는 Into 물체가 `CollisionNode`인지 `GeomNode`인지에 따라 각각 'c'와 'g'로 대체된다. 뭔지 감은 오는데 딱히 어디에 쓰면 좋겠다 싶은 생각은 없다.
