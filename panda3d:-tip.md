@@ -23,7 +23,7 @@ CollisionHandlerEvent은 두 물체가 처음으로 충돌할 때, 충돌이 계
 
 %(tag)ft, %(tag)it가 각각 태그의 값으로 대체된다.
 
-예를 들어 물체에 `ObjectKind`라는 값이 있고, `star`, `planet`, `satellite` 등의 값이 가능하다면, `%(ObjectKind)ft-into-%(ObjectKind)it`라는 패턴은 `planet-into-star`나 `satellite-into-planet`같은 이벤트 이름이 가능하다. 혹은 이름과 태그를 섞어서 `%(ObjectKind)ft-into-%in` 패턴에서는 `planet-into-sun` 같은 이벤트 이름도 가능하다.
+예를 들어 물체에 `ObjectKind`라는 태그가 있고, `star`, `planet`, `satellite` 등의 값이 가능하다면, `%(ObjectKind)ft-into-%(ObjectKind)it`라는 패턴은 `planet-into-star`나 `satellite-into-planet`같은 이벤트 이름이 가능하다. 혹은 이름과 태그를 섞어서 `%(ObjectKind)ft-into-%in` 패턴에서는 `planet-into-sun` 같은 이벤트 이름도 가능하다.
 
 %(tag)fh, %(tag)fx, %(tag)ih, %(tag)ix는 각각 태그가 있는지 없는지를 판단한다. `대체`가 아니라 `판단`만 한다. 따라서 실제 이벤트 이름에서 이 부분에는 아무것도 없다.
 
